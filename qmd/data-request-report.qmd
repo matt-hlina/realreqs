@@ -1,0 +1,56 @@
+---
+format:
+  docx:
+    reference-doc: reference.docx
+params:
+  bundle: "bundle.rds"
+---
+
+```{r}
+#| label: set_up
+#| echo: false
+#| message: false
+#| warning: false
+library(gt)
+b <- readRDS(params$bundle)
+```
+
+[**`r b$offense_name`**]{.underline}
+
+**Analysis:**
+
+```{r}
+#| label: bullets
+#| echo: false
+#| results: asis
+cat(paste0("* ", b$bullets, collapse = "\n"), "\n\n")
+```
+
+From `r b$start_year` to `r b$end_year`, `r b$total_text` cases were sentenced `r b$location_lower` pursuant to `r b$offense_name`. `r b$disp_dep_text` `r b$dur_dep_text` `r b$avg_dur_text` `r b$mis_dem_text`
+
+```{r}
+#| label: caption-first
+#| echo: false
+#| results: asis
+cat(b$caption_md)
+```
+
+```{r}
+#| label: table-first
+#| echo: false
+#| message: false
+#| warning: false
+b$gt
+```
+
+```{r}
+#| label: reasons
+#| echo: false
+#| results: asis
+reasons_1 <- trimws(paste(b$disp_reason_text, b$disp_plea_text))
+reasons_2 <- trimws(paste(b$dur_reason_text, b$dur_plea_text))
+if (nzchar(reasons_1)) cat(reasons_1, "\n\n")
+if (nzchar(reasons_2)) cat(reasons_2, "\n\n")
+```
+
+
