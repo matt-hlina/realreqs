@@ -5,11 +5,6 @@
 #' Data request function
 #'
 #' @param data 'data.frame' of Sentencing Guidelines public data set.
-#' @param case_list_name name of the case list file.
-#' @param case_list_path pathway where the case list will be saved.
-#' @param report_name name of the report output file.
-#' @param report_path pathway where the report output will be saved.
-#' @param groups variables to group the data by.
 #' @param ... represents any variable within the data set. When a variable is used
 #' as an argument, the definition of the argument will be used to filter the data.
 #' Four arguments that are derivatives of variables exist: variablename_min,
@@ -18,19 +13,32 @@
 #' selecting departure reasons and plea reasons. Finally an argument called any_of
 #' can be used to select cases where the presence of one OR more conditions exist
 #' (i.e,. subsex == 1 OR newsexmod == 1).
+#' @param case_list_name name of the case list file.
+#' @param case_list_path pathway where the case list will be saved.
+#' @param report_name name of the report output file.
+#' @param report_path pathway where the report output will be saved.
+#' @param template_qmd .qmd file to use for rendering.
+#' @param reference_doc reference .docx file for the qmd file.
+#' @param groups variables to group the data by.
+#' @param offense_name the name of the offense for autopopulating in rendered .qmd.
+#' @param offense_abbreviation abbreviation of the offense for the table title.
+#' @param table_font_pt the font for the gt() rendered table.
+#' @param overwrite whether files with the same names as provided can be overwritten.
+#' @param open whether to open files automatically after running the function.
 #'
 #' @import dplyr
 #' @import gt
 #' @import haven
 #' @import knitr
+#' @import magrittr
 #' @import quarto
 #' @import rlang
 #' @import scales
-#' @import stats
 #' @import stringr
 #' @import tidyr
 #' @import tidyselect
 #' @import writexl
+#' @importFrom stats setNames na.omit
 #' @export
 #'
 #' @name data_request
@@ -72,17 +80,17 @@ data_request <- function(data,
   # ---- 2. Filter -----------------------------------------------------------
   # create new variables necessary for analysis
   data <- data  %>% 
-    mutate(pres_stay = if_else(presumpt == 1, 1, 0),
-           pres_pris = if_else(presumpt == 2, 1, 0),
-           none_disp_dep = if_else(!dispdep %in% c(1, 2), 1, 0),
-           agg_disp_dep = if_else(presumpt == 1 & dispdep == 1, 1, 0),
-           mit_disp_dep = if_else(presumpt == 2 & dispdep == 2, 1, 0),
-           none_dur_dep = if_else(prison == 100 & durdep == 0, 1, 0),
-           agg_dur_dep = if_else(prison == 100 & durdep == 1, 1, 0),
-           mit_dur_dep = if_else(prison == 100 & durdep == 2, 1, 0),
-           mis_dem_dep = if_else(durdep == 3, 1, 0),
-           commits = if_else(prison == 100, 1, 0),
-           history = if_else(history == 6, "6+", as.character(history)))
+    dplyr::mutate(pres_stay = if_else(presumpt == 1, 1, 0),
+                  pres_pris = if_else(presumpt == 2, 1, 0),
+                  none_disp_dep = if_else(!dispdep %in% c(1, 2), 1, 0),
+                  agg_disp_dep = if_else(presumpt == 1 & dispdep == 1, 1, 0),
+                  mit_disp_dep = if_else(presumpt == 2 & dispdep == 2, 1, 0),
+                  none_dur_dep = if_else(prison == 100 & durdep == 0, 1, 0),
+                  agg_dur_dep = if_else(prison == 100 & durdep == 1, 1, 0),
+                  mit_dur_dep = if_else(prison == 100 & durdep == 2, 1, 0),
+                  mis_dem_dep = if_else(durdep == 3, 1, 0),
+                  commits = if_else(prison == 100, 1, 0),
+                  history = if_else(history == 6, "6+", as.character(history)))
   
   df1 <- filter_data(data, filters)          # your function
   
@@ -117,8 +125,7 @@ data_request <- function(data,
   dur_reasons       <- dep_reasons(df1, dep_type = "mit_dur")
   dur_plea_reasons  <- dep_plea_reasons(df1, dep_type = "mit_dur")
   
-  bullets <- c(offense_name,
-               paste("Sentenced", loc$lower, "from", dates_text),
+  bullets <- c(paste("Sentenced", loc$lower, "from", dates_text),
                paste("Sentencing data by", group_text_lower),
                a_c_text)
   bullets <- bullets[nzchar(bullets)]
@@ -181,6 +188,68 @@ data_request <- function(data,
   if (open) { utils::browseURL(normalizePath(case_list_file)); utils::browseURL(normalizePath(report_file)) }
   
   invisible(list(case_list = case_list_file, report = report_file))
+}
+
+
+#' @param data 'data.frame' of Sentencing Guidelines public data set.
+#' @param ... represents any variable within the data set. When a variable is used
+#' as an argument, the definition of the argument will be used to filter the data.
+#' Four arguments that are derivatives of variables exist: variablename_min,
+#' variablename_max, reason, and preason. variablename_min and _max are used for
+#' selecting a range of data, (i.e., sentyear) and reason and preason are used for
+#' selecting departure reasons and plea reasons. Finally an argument called any_of
+#' can be used to select cases where the presence of one OR more conditions exist
+#' (i.e,. subsex == 1 OR newsexmod == 1).
+#' @param case_list_name name of the case list file.
+#' @param case_list_path pathway where the case list will be saved.
+#' @param overwrite whether files with the same names as provided can be overwritten.
+#' @param open whether to open files automatically after running the function.
+#'
+#' @import dplyr
+#' @import haven
+#' @import stringr
+#' @import writexl
+#' @importFrom magrittr %>%
+#' @importFrom rlang .data
+#' @export
+#'
+#' @name case_list_only
+
+case_list_only <- function(data,
+                           ...,
+                           case_list_name, 
+                           case_list_path,
+                           overwrite = FALSE,
+                           open = TRUE) {
+  
+  # convert filters to a list 
+  filters <- list(...)
+  
+  # ---- 1. Fail early, before any work is done ------------------------------
+  case_list_file <- file.path(case_list_path, case_list_name)
+  
+  existing <- c(case_list_file)[file.exists(c(case_list_file))]
+  if (length(existing) > 0 && !overwrite) {
+    stop("File already exists, nothing was written:\n  ",
+         paste(existing, collapse = "\n  "), call. = FALSE)
+  }
+  if (is.null(filters$sentyear_min) || is.null(filters$sentyear_max)) {
+    stop("Supply both sentyear_min and sentyear_max.", call. = FALSE)
+  }
+  
+  # ---- 2. Filter -----------------------------------------------------------
+  df1 <- filter_data(data, filters)          # your function
+  
+  message("Filters applied: ", paste(names(filters), collapse = ", "))
+  message(nrow(data), " rows before filtering -> ", nrow(df1), " rows after filtering")
+  if (nrow(df1) == 0) stop("No cases remain after filtering.", call. = FALSE)
+  
+  # ---- 3. Write outputs ----------------------------------------------------
+  data_set <- case_list(df1)
+  create_excel(data_set, case_list_name, case_list_path)   # your version
+  
+  if (open) { utils::browseURL(normalizePath(case_list_file)); utils::browseURL(normalizePath(report_file)) }
+  
 }
 
 
