@@ -162,8 +162,8 @@ make_attempt_conspir_text <- function(attempt_sel, conspir_sel) {
   excl <- function(sel) !is.null(sel) && isTRUE(all(sel == 0))
   
   parts <- c(
-    if (excl(attempt_sel)) "attempts under Minn. Stat. § 609.17",
-    if (excl(conspir_sel)) "conspiracies under Minn. Stat. § 609.175"
+    if (excl(attempt_sel)) "attempts under Minn. Stat. \u00a7 609.17",
+    if (excl(conspir_sel)) "conspiracies under Minn. Stat. \u00a7 609.175"
   )
   
   if (length(parts) == 0) return("")
