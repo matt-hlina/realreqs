@@ -19,6 +19,7 @@ Imports:
     gt,
     haven,
     knitr,
+    magrittr,
     quarto,
     rlang,
     scales,
@@ -26,5 +27,6 @@ Imports:
     stringr,
     tidyr,
     tidyselect,
-    writexl
-Config/roxygen2/version: 8.0.0
+    writexl,
+    zip
+RoxygenNote: 7.3.3
