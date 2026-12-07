@@ -41,7 +41,21 @@ can be used to select cases where the presence of one OR more conditions exist
 
 \item{report_path}{pathway where the report output will be saved.}
 
+\item{template_qmd}{.qmd file to use for rendering.}
+
+\item{reference_doc}{reference .docx file for the qmd file.}
+
 \item{groups}{variables to group the data by.}
+
+\item{offense_name}{the name of the offense for autopopulating in rendered .qmd.}
+
+\item{offense_abbreviation}{abbreviation of the offense for the table title.}
+
+\item{table_font_pt}{the font for the gt() rendered table.}
+
+\item{overwrite}{whether files with the same names as provided can be overwritten.}
+
+\item{open}{whether to open files automatically after running the function.}
 }
 \description{
 Data request function
