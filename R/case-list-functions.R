@@ -118,8 +118,8 @@ create_excel <- function(data_set, name, path) {
   
   writexl::write_xlsx(data_set, path = excel_file, col_names = TRUE)
   
-  # Open in Excel (Windows)
-  shell.exec(normalizePath(excel_file))
+  # # Open in Excel (Windows)
+  # shell.exec(normalizePath(excel_file))
   
   invisible(excel_file)
 }
