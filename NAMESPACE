@@ -16,5 +16,7 @@ import(tidyselect)
 import(writexl)
 importFrom(magrittr,"%>%")
 importFrom(rlang,.data)
-importFrom(stats,na.omit)
-importFrom(stats,setNames)
+importFrom(stats,
+  na.omit,
+  setNames
+)
