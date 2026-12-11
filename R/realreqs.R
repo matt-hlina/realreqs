@@ -45,9 +45,8 @@
 
 data_request <- function(data,
                          ...,
-                         case_list_name, 
+                         file_name,
                          case_list_path,
-                         report_name, 
                          report_path,
                          template_qmd  = system.file("template", "data-request-report.qmd",
                                                      package = "realreqs"),
@@ -64,9 +63,24 @@ data_request <- function(data,
   filters <- list(...)
   
   # ---- 1. Fail early, before any work is done ------------------------------
+  # create case_list_file
+  case_list_name <- paste0(file_name, "-case-list-", stringr::str_remove_all(Sys.Date(), "-"), ".xlsx")
   case_list_file <- file.path(case_list_path, case_list_name)
+  
+  # create report_file
+  labels_lookup <- c(history = "CHS", county = "County", district = "District",
+                     severity = "Severity", jlname = "Judge Last Name",
+                     jfname = "Judge First Name")
+  group_labs <- unname(labels_lookup[groups])
+  # group_text       <- knitr::combine_words(group_labs, sep = "-and-", and = "")
+  group_text_lower <- knitr::combine_words(lower_keep_abbrev(group_labs))
+  group_text_lower_for_file <- stringr::str_to_lower(group_text)
+  
+  report_name <- paste0(file_name, "-report-by-", group_text_lower_for_file, "-", stringr::str_remove_all(Sys.Date(), "-"), ".docx")
+  
   report_file    <- file.path(report_path, report_name)
   
+  # check to see if either files already exist
   existing <- c(case_list_file, report_file)[file.exists(c(case_list_file, report_file))]
   if (length(existing) > 0 && !overwrite) {
     stop("File already exists, nothing was written:\n  ",
@@ -101,9 +115,6 @@ data_request <- function(data,
   if (nrow(df1) == 0) stop("No cases remain after filtering.", call. = FALSE)
   
   # ---- 3. Report table -----------------------------------------------------
-  labels_lookup <- c(history = "CHS", county = "County", district = "District",
-                     severity = "Severity", jlname = "Judge Last Name",
-                     jfname = "Judge First Name")
   stopifnot(all(groups %in% names(labels_lookup)))
   
   res <- df1 %>%
@@ -115,10 +126,6 @@ data_request <- function(data,
   
   # Original data (not df1) so the SPSS labels are still attached
   loc <- build_location_text(data, filters$county, filters$district)
-  
-  group_labs <- unname(labels_lookup[groups])
-  group_text       <- knitr::combine_words(group_labs)
-  group_text_lower <- knitr::combine_words(lower_keep_abbrev(group_labs))
   
   a_c_text <- make_attempt_conspir_text(filters$attempt, filters$conspir)
   
@@ -181,6 +188,7 @@ data_request <- function(data,
   
   # ---- 6. Write outputs only after the render succeeded --------------------
   data_set <- case_list(df1)
+  
   create_excel(data_set, case_list_name, case_list_path)   # your version
   
   if (!file.copy(built, report_file, overwrite = overwrite)) {
@@ -230,8 +238,11 @@ case_list_only <- function(data,
   filters <- list(...)
   
   # ---- 1. Fail early, before any work is done ------------------------------
+  # create case_list_file
+  case_list_name <- paste0(file_name, "-case-list-", stringr::str_remove_all(Sys.Date(), "-"), ".xlsx")
   case_list_file <- file.path(case_list_path, case_list_name)
   
+  # check if case_list_file already exists
   existing <- c(case_list_file)[file.exists(c(case_list_file))]
   if (length(existing) > 0 && !overwrite) {
     stop("File already exists, nothing was written:\n  ",
@@ -315,8 +326,20 @@ report_only <- function(data,
   filters <- list(...)
   
   # ---- 1. Fail early, before any work is done ------------------------------
+  # create report_file
+  labels_lookup <- c(history = "CHS", county = "County", district = "District",
+                     severity = "Severity", jlname = "Judge Last Name",
+                     jfname = "Judge First Name")
+  group_labs <- unname(labels_lookup[groups])
+  group_text       <- knitr::combine_words(group_labs, sep = "-and-", and = "")
+  group_text_lower <- knitr::combine_words(lower_keep_abbrev(group_labs))
+  group_text_lower_for_file <- stringr::str_to_lower(group_text)
+  
+  report_name <- paste0(file_name, "-report-by-", group_text_lower_for_file, "-", stringr::str_remove_all(Sys.Date(), "-"), ".docx")
+  
   report_file    <- file.path(report_path, report_name)
   
+  # check if report_file already exists
   existing <- c(report_file)[file.exists(c(report_file))]
   if (length(existing) > 0 && !overwrite) {
     stop("File already exists, nothing was written:\n  ",
@@ -365,10 +388,6 @@ report_only <- function(data,
   
   # Original data (not df1) so the SPSS labels are still attached
   loc <- build_location_text(data, filters$county, filters$district)
-  
-  group_labs <- unname(labels_lookup[groups])
-  group_text       <- knitr::combine_words(group_labs)
-  group_text_lower <- knitr::combine_words(lower_keep_abbrev(group_labs))
   
   a_c_text <- make_attempt_conspir_text(filters$attempt, filters$conspir)
   
