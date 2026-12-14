@@ -229,7 +229,7 @@ data_request <- function(data,
 
 case_list_only <- function(data,
                            ...,
-                           case_list_name, 
+                           file_name, 
                            case_list_path,
                            overwrite = FALSE,
                            open = TRUE) {
@@ -309,7 +309,7 @@ case_list_only <- function(data,
 
 report_only <- function(data,
                         ...,
-                        report_name, 
+                        file_name, 
                         report_path,
                         template_qmd  = system.file("template", "data-request-report.qmd",
                                                     package = "realreqs"),
