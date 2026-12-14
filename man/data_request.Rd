@@ -7,9 +7,8 @@
 data_request(
   data,
   ...,
-  case_list_name,
+  file_name,
   case_list_path,
-  report_name,
   report_path,
   template_qmd = system.file("template", "data-request-report.qmd", package = "realreqs"),
   reference_doc = system.file("template", "reference.docx", package = "realreqs"),
@@ -33,11 +32,7 @@ selecting departure reasons and plea reasons. Finally an argument called any_of
 can be used to select cases where the presence of one OR more conditions exist
 (i.e,. subsex == 1 OR newsexmod == 1).}
 
-\item{case_list_name}{name of the case list file.}
-
 \item{case_list_path}{pathway where the case list will be saved.}
-
-\item{report_name}{name of the report output file.}
 
 \item{report_path}{pathway where the report output will be saved.}
 
@@ -56,6 +51,10 @@ can be used to select cases where the presence of one OR more conditions exist
 \item{overwrite}{whether files with the same names as provided can be overwritten.}
 
 \item{open}{whether to open files automatically after running the function.}
+
+\item{case_list_name}{name of the case list file.}
+
+\item{report_name}{name of the report output file.}
 }
 \description{
 Data request function
