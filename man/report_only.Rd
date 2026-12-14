@@ -7,7 +7,7 @@
 report_only(
   data,
   ...,
-  report_name,
+  file_name,
   report_path,
   template_qmd = system.file("template", "data-request-report.qmd", package = "realreqs"),
   reference_doc = system.file("template", "reference.docx", package = "realreqs"),
@@ -31,8 +31,6 @@ selecting departure reasons and plea reasons. Finally an argument called any_of
 can be used to select cases where the presence of one OR more conditions exist
 (i.e,. subsex == 1 OR newsexmod == 1).}
 
-\item{report_name}{name of the report output file.}
-
 \item{report_path}{pathway where the report output will be saved.}
 
 \item{template_qmd}{.qmd file to use for rendering.}
@@ -50,6 +48,8 @@ can be used to select cases where the presence of one OR more conditions exist
 \item{overwrite}{whether files with the same names as provided can be overwritten.}
 
 \item{open}{whether to open files automatically after running the function.}
+
+\item{report_name}{name of the report output file.}
 }
 \description{
 Report only function
