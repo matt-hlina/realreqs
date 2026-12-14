@@ -13,9 +13,8 @@
 #' selecting departure reasons and plea reasons. Finally an argument called any_of
 #' can be used to select cases where the presence of one OR more conditions exist
 #' (i.e,. subsex == 1 OR newsexmod == 1).
-#' @param case_list_name name of the case list file.
+#' @param file_name name of the files to be created.
 #' @param case_list_path pathway where the case list will be saved.
-#' @param report_name name of the report output file.
 #' @param report_path pathway where the report output will be saved.
 #' @param template_qmd .qmd file to use for rendering.
 #' @param reference_doc reference .docx file for the qmd file.
@@ -212,7 +211,7 @@ data_request <- function(data,
 #' selecting departure reasons and plea reasons. Finally an argument called any_of
 #' can be used to select cases where the presence of one OR more conditions exist
 #' (i.e,. subsex == 1 OR newsexmod == 1).
-#' @param case_list_name name of the case list file.
+#' @param file_name name of the case list file.
 #' @param case_list_path pathway where the case list will be saved.
 #' @param overwrite whether files with the same names as provided can be overwritten.
 #' @param open whether to open files automatically after running the function.
@@ -280,7 +279,7 @@ case_list_only <- function(data,
 #' selecting departure reasons and plea reasons. Finally an argument called any_of
 #' can be used to select cases where the presence of one OR more conditions exist
 #' (i.e,. subsex == 1 OR newsexmod == 1).
-#' @param report_name name of the report output file.
+#' @param file_name name of the report output file.
 #' @param report_path pathway where the report output will be saved.
 #' @param template_qmd .qmd file to use for rendering.
 #' @param reference_doc reference .docx file for the qmd file.
