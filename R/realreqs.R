@@ -71,7 +71,7 @@ data_request <- function(data,
                      severity = "Severity", jlname = "Judge Last Name",
                      jfname = "Judge First Name")
   group_labs <- unname(labels_lookup[groups])
-  # group_text       <- knitr::combine_words(group_labs, sep = "-and-", and = "")
+  group_text       <- knitr::combine_words(group_labs, sep = "-and-", and = "")
   group_text_lower <- knitr::combine_words(lower_keep_abbrev(group_labs))
   group_text_lower_for_file <- stringr::str_to_lower(group_text)
   
@@ -142,7 +142,7 @@ data_request <- function(data,
   
   caption_md <- paste0(
     '::: {custom-style="Table Label"}\n',
-    '**Table 1.** ***', offense_abbreviation, ', by ', group_text, ', Sentenced ',
+    '**Table 1.** ***', offense_abbreviation, ', by ', stringr::str_replace_all(group_text, "-", " "), ', Sentenced ',
     loc$title, ' from ', dates_text, '***\n:::\n\n')
   
   bundle <- list(
@@ -404,7 +404,7 @@ report_only <- function(data,
   
   caption_md <- paste0(
     '::: {custom-style="Table Label"}\n',
-    '**Table 1.** ***', offense_abbreviation, ', by ', group_text, ', Sentenced ',
+    '**Table 1.** ***', offense_abbreviation, ', by ', stringr::str_replace_all(group_text, "-", " "), ', Sentenced ',
     loc$title, ' from ', dates_text, '***\n:::\n\n')
   
   bundle <- list(
