@@ -183,7 +183,7 @@ data_request <- function(data,
   built <- file.path(work, report_name)
   if (!file.exists(built)) stop("Quarto did not produce the Word file.", call. = FALSE)
   
-  # fix_gt_docx(built, pt_size = table_font_pt)
+  fix_gt_docx(built, pt_size = table_font_pt)
   
   # ---- 6. Write outputs only after the render succeeded --------------------
   data_set <- case_list(df1)
@@ -445,7 +445,7 @@ report_only <- function(data,
   built <- file.path(work, report_name)
   if (!file.exists(built)) stop("Quarto did not produce the Word file.", call. = FALSE)
   
-  # fix_gt_docx(built, pt_size = table_font_pt)
+  fix_gt_docx(built, pt_size = table_font_pt)
   
   # ---- 6. Write outputs only after the render succeeded --------------------
   if (!file.copy(built, report_file, overwrite = overwrite)) {
