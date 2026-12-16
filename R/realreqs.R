@@ -2,10 +2,6 @@
 # Data Request Function
 ##################################################################
 
-##################################################################
-# Data Request Function
-##################################################################
-
 #' Data request function
 #'
 #' @param data 'data.frame' of Sentencing Guidelines public data set.
